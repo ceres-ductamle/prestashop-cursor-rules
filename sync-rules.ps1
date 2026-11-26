@@ -64,6 +64,9 @@ $IncludeByRule = @{
         'Prestashop-Amazon',
         'Prestashop-SAAS-Module'
     )
+    'module-saas-webservice.mdc' = @(
+        'Prestashop-SAAS-Module'
+    )
 }
 
 # Renamed or removed rules — deleted from every target repo on sync.

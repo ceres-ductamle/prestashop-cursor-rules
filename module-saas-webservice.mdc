@@ -1,0 +1,50 @@
+---
+description: Canonical Amazon SaaS webservice path and URLs — never edit the Windows Prestashop-SAAS clone by mistake
+alwaysApply: true
+---
+
+# Module — Amazon SaaS webservice location
+
+When investigating or changing **SaaS cron scheduling**, `update-or-create`, `amazon_cronjobs`, auth gates, or worker dispatch for this module, use the **canonical SaaS app** below. Do **not** treat other local copies as production source.
+
+## Canonical paths
+
+| Role | Path |
+|---|---|
+| **SaaS Laravel app (source of truth)** | `/var/www/projects/prestashop/Prestashop-SAAS/app` |
+| Module (this repo) | workspace root / `Prestashop-SAAS-Module` |
+
+On Windows/WSL agents: open and edit files under the WSL path  
+`/var/www/projects/prestashop/Prestashop-SAAS/app`  
+(e.g. `wsl -e …` or the WSL filesystem mount).  
+
+**Do not** use `C:\Users\…\projects\prestashop\Prestashop-SAAS\` as the authoritative tree — it can be a stale or divergent checkout. Edits there will not match deployed SaaS behaviour.
+
+## Public API base URL (module → SaaS)
+
+Module constant (production):
+
+```php
+AmazonHttpClient::AMAZON_SAAS_URL = 'https://amz-saas-ps.common-services.com/api'
+```
+
+Typical endpoints:
+
+| Action | Method | Path |
+|---|---|---|
+| Register / toggle cron | `POST` | `/v1/amazon/cron-jobs/update-or-create` |
+| Enabled map for Cron tab | `GET` | `/v1/amazon/cron-jobs/get` |
+| Support / last success | `GET` | `/v1/amazon/cron-jobs/get?format=detailed` |
+
+Worker command (SaaS): `app:cron-jobs-command` (see `app/Console/Kernel.php` + `app/Console/Commands/CronJobsCommand.php` **in the canonical path**).
+
+## Workflow when a ticket spans module + SaaS
+
+1. Confirm behaviour in **module** (`Prestashop-SAAS-Module`) for URL building / payload.
+2. Confirm behaviour in **canonical SaaS** (`/var/www/projects/prestashop/Prestashop-SAAS/app`) for persistence, due-filter, worker, auth join.
+3. Never invent SaaS behaviour from an alternate Windows clone.
+4. If both trees exist locally, prefer WSL `/var/www/...` and state which tree you edited.
+
+## Related module docs
+
+Proxy / API mapping notes may also live under `documentation/common-services/` in this module — read those when present (`module-documentation.mdc`).
