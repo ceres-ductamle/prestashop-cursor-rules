@@ -40,6 +40,7 @@ All rules use the **`module-{topic}.mdc`** prefix (`alwaysApply: true` where not
 | `module-amazon-webservice.mdc` | Amazon only: SP-API goes through Amazon-Webservice; edit the WSL proxy at `/var/www/projects/shopify/Amazon-Webservice`, not a stale Windows checkout or `classes/seller_partner/` |
 | `module-saas-webservice.mdc` | SaaS module only: cron scheduling lives in the WSL `Prestashop-SAAS` app, not a stale Windows checkout and not the Amazon-Webservice proxy |
 | `module-build-sources.mdc` | Which `build_*_module.sh` packages each module; `common/*.class.php` from Common-Classes; after connector edits, sync source-tree `seller_partner/` copies |
+| `module-mirakl-marketplace-catalog.mdc` | Mirakl only: one catalog file per marketplace, on a verified operator endpoint |
 
 ### How module rules fit together
 
@@ -66,6 +67,7 @@ Current repo-scoped rules:
 - `module-ignore-seller-partner.mdc` -> `Prestashop-Amazon`, `Prestashop-SAAS-Module`
 - `module-amazon-webservice.mdc` -> `Prestashop-Amazon`, `Prestashop-SAAS-Module`
 - `module-saas-webservice.mdc` -> `Prestashop-SAAS-Module`
+- `module-mirakl-marketplace-catalog.mdc` -> `Prestashop-Mirakl-v2`
 
 Retired filenames are listed in `$ObsoleteRules`.
 

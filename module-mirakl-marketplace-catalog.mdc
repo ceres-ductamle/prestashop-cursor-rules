@@ -1,0 +1,76 @@
+---
+description: Add a Mirakl marketplace as its own catalog file, on a verified operator endpoint
+alwaysApply: true
+---
+
+# Add a Mirakl marketplace
+
+The marketplace catalog is not in this git repo. Edit the shop catalog, one file per marketplace: `modules/mirakl/marketplaces/<slug>.txt`.
+
+A shop then receives one merged ini at `modules/mirakl/mkps/<md5(PS_SHOP_DOMAIN)>.ini`, downloaded from the license service or `https://s3-us-west-2.amazonaws.com/common-services-public/mirakl/ini/{shop_key}.ini`. Leave that generated file alone, and keep the catalog out of `Prestashop-Mirakl-v2`.
+
+## One marketplace, one file
+
+For a new file, the filename stem, the ini section, and `name` are the same value: `materiel.net.txt` → `[materiel.net]` / `name="materiel.net"`. Marketplaces that share an operator each keep their own file and repeat the same `endpoint` (`media_markt.de.txt`, `media_markt.es.txt`).
+
+Existing files can break that pattern. Leave them as they are: `okaidi.txt` is section `idkids.fr`, and `castorama.fr.txt` is section `castorama_fr`.
+
+Before writing, read the target file and a filled neighbor (`conforama.txt`, `ldlc.txt`). If the target already has a section, leave it. Fill only a missing or empty file.
+
+## Check the operator first
+
+1. `GET {endpoint}version` must return HTTP 200 and a JSON `version`.
+2. `GET {endpoint}` returning 401 confirms the API root.
+3. Copy `endpoint` from that live host, including the trailing slash used by the neighbor files.
+
+`logo` must be an existing object under `https://s3-us-west-2.amazonaws.com/common-services-public/mirakl/logo/`. If the brand has no object there, reuse the operator logo that already returns HTTP 200.
+
+## File body
+
+Keep the key spelling `optionnal_fields`. `MiraklMarketplace::parseOptionalFields()` splits that list and expects each entry as `mirakl-column,prestashop-field,default`.
+
+Default offer columns use the `-1` suffix. Match the operator's offer file when it differs: `orange.fr.txt` uses `discount-start-date` and `discount-end-date`, with no `-1`.
+
+```ini
+; ticket:
+; order:
+[slood]
+name="slood"
+display_name="Slood"
+endpoint="https://ldlc-prod.mirakl.net/api/"
+logo="https://s3-us-west-2.amazonaws.com/common-services-public/mirakl/logo/ldlc.png"
+email="support.mirakl@common-services.com"
+lang="fr"
+optionnal_fields="discount_price,discount_start_date,discount_end_date,latency"
+discount_price="discount-price,discount_price,0"
+discount_start_date="discount-start-date-1,discount_start_date,0"
+discount_end_date="discount-end-date-1,discount_end_date,0"
+latency="leadtime-to-ship,latency,2"
+order_id=""
+```
+
+## Extra parser keys
+
+Add one of these only when that marketplace needs it. The usual template does not contain them, and `classes/mirakl.marketplace.php` still reads them:
+
+| Key | When |
+|---|---|
+| `conditions` | State map `item:value`, as in `nocibé.txt` (`new:neuf`). Parsed by `parseConditions()`. |
+| `currency` | ISO code when the shop currency is not the marketplace currency. |
+| `exclude` | Offers or products the marketplace must skip. |
+| `exclude_product_update` | Comma list parsed by `parseExcludeProductUpdateFields()`. |
+| `options` | Marketplace flags the ini already uses elsewhere. |
+| `additionnal_fields` | Keep this spelling. Parsed by `parseAdditionalFields()`. |
+| `additional_specific_fields` | Parsed by `parseAdditionalSpecificFields()`. |
+
+## Shop activation
+
+Saving the catalog file does not enable the marketplace. The module reads `modules/mirakl/mkps/<md5(PS_SHOP_DOMAIN)>.ini`. The new section has to be present in the ini the license service or the S3 URL above generates for that shop.
+
+## Code branches
+
+A text file is not enough when PHP special-cases the marketplace. Add the constant in `classes/mirakl.marketplace.php` (Empik's PLN currency is the pattern) and keep the filename, section, and `name` aligned with that constant.
+
+## Channel prices
+
+Omit `price[channel=…]` until `GET /api/channels` (CH11) with that shop's API key returns the codes, as on Sprinter and Worten. A shared operator is not a channel list.
